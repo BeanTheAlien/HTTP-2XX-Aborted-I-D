@@ -204,18 +204,14 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
       <t>TODO</t>
     </section>
 
-    <section>
+    <section anchor="caching-considerations">
       <name>Caching Considerations</name>
-      <t>2XX (Aborted) responses are not heuristically cacheable (Section
-      4.2.1 of [RFC9111]).
-      
-      Since 2XX (Aborted) responses can only be inferred to be definitely
-      applicable when the server is in the same state that is is at
-      the time of the response. Additionally, since a 2XX (Aborted)
-      response can be returned due to a value within the request body
-      or by other fields of the request, it cannot be inferred that
-      a new request (with potentially varied headers to the original
-      request), 2XX (Aborted) responses cannot be cached.</t>
+        <t>2XX (Aborted) responses are not heuristically cacheable
+        (Section 4.2.2 of <xref target="RFC9111"/>). Because a 2XX (Aborted)
+        response depends on transient server state as well as the
+        specific request payload and header fields, a cache MUST NOT
+        store or reuse a 2XX (Aborted) response unless explicit freshness
+        information is provided by the origin server.</t>
     </section>
     
     <section anchor="IANA">
