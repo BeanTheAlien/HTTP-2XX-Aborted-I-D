@@ -176,42 +176,87 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
     <section>
       <name>Semantics</name>
       <t>The 2XX (Aborted) status code indicates that a request
-      or associated operation was intentionally terminated before
-      its intended completion.
-      
-      There is a distinct lack of status codes that communicate
-      an intentional process abortion. The closest replication
-      is with status code 200 (OK) with a response body that
-      indicates the abortion.
-      
-      When a client receives a 2XX (Aborted), it SHOULD be treated
-      the same as 200 (OK). However, clients MAY throw an AbortedError
-      (or any similar error). In the event a client throws an error,
-      the error MUST be clearly isolated from the request, such that
-      it is obvious the request did not directly cause the error,
-      instead that it was a client action upon receiving the code.
-      
-      Servers that generate a 2XX (Aborted) response SHOULD include
-      a reason for why the process was aborted and MAY include a
-      name or other unique identifier of what process was aborted.
-      
-      2XX (Aborted) responses are not heuristically cacheable (Section
-      4.2.1 of [RFC9111]).</t>
+        or associated operation was intentionally terminated before
+        its intended completion.
+        
+        There is a distinct lack of status codes that communicate
+        an intentional process abortion. The closest replication
+        is with status code 200 (OK) with a response body that
+        indicates the abortion.
+        
+        When a client receives a 2XX (Aborted), it SHOULD be treated
+        the same as 200 (OK). However, clients MAY throw an AbortedError
+        (or any similar error). In the event a client throws an error,
+        the error MUST be clearly isolated from the request, such that
+        it is obvious the request did not directly cause the error,
+        instead that it was a client action upon receiving the code.
+        
+        Servers that generate a 2XX (Aborted) response SHOULD include
+        a reason for why the process was aborted and MAY include a
+        name or other unique identifier of what process was aborted.
+        
+        2XX (Aborted) responses are not heuristically cacheable (Section
+        4.2.1 of [RFC9111]).</t>
     </section>
 
     <section>
       <name>Response Requirements</name>
-      <t>TODO</t>
+      <section>
+        <name>Origin Server Requirements</name>
+        <t>When an origin server responds with a 2XX (Aborted) status,
+          the response body MUST be in either formats application/json
+          or application/problem+json.
+          
+          If the response body type is application/problem+json, the
+          body must adhere to the problem JSON format (Section 3.1 of
+          [RFC9457]).
+            
+          Otherwise, the JSON body SHOULD contain a reason why the process
+          was aborted, and a name or other unique identifier of what
+          process was aborted.</t>
+      </section>
+      <section>
+        <name>Intermediary Requirements</name>
+        <t>Intermediaries MUST forward unmodified 2XX (Aborted) responses
+          except as required by HTTP message forwarding rules (Section 7.6
+          of [RFC9110]).
+          
+          Responses with the 2XX (Aborted) status code are not cacheable
+          unless explicit freshness lifetime information is provided via
+          header fields such as Cache-Control or Expires (Section 4.2.2 of
+          [RFC9111]).</t>
+      </section>
+      <section>
+        <name>Client Requirements</name>
+        <t>When a client receives a 2XX (Aborted) response, the client
+          MUST NOT automatically repeat the request without updating
+          the request to the instructions provided by the response's
+          reason.</t>
+      </section>
+      <!-- X.2. Intermediary Requirements
+
+Intermediaries (such as proxies, gateways, and caches) MUST forward [Status Code Number] responses unmodified, except as required by standard HTTP message forwarding rules (Section 7.6 of RFC 9110).
+Responses with the [Status Code Number] status code are not cacheable by default [or: cacheable by default] unless explicit freshness lifetime information is provided via header fields such as Cache-Control or Expires (Section 4.2.2 of RFC 9111).
+
+X.3. Client Requirements
+
+Upon receiving a [Status Code Number] response, a client:
+• MUST NOT automatically repeat the exact same request without [specify what must change first, e.g., user intervention, updating credentials, or waiting for the duration specified in a Retry-After header].
+• SHOULD [specify recommended client behavior, such as surfacing the error representation to the user or falling back to an alternative workflow].
+• MAY [specify optional client optimizations or recovery paths].
+
+
+-->
     </section>
 
     <section anchor="caching-considerations">
       <name>Caching Considerations</name>
         <t>2XX (Aborted) responses are not heuristically cacheable
-        (Section 4.2.2 of <xref target="RFC9111"/>). Because a 2XX (Aborted)
-        response depends on transient server state as well as the
-        specific request payload and header fields, a cache MUST NOT
-        store or reuse a 2XX (Aborted) response unless explicit freshness
-        information is provided by the origin server.</t>
+          (Section 4.2.2 of <xref target="RFC9111"/>). Because a 2XX (Aborted)
+          response depends on transient server state as well as the
+          specific request payload and header fields, a cache MUST NOT
+          store or reuse a 2XX (Aborted) response unless explicit freshness
+          information is provided by the origin server.</t>
     </section>
     
     <section anchor="IANA">
@@ -254,6 +299,36 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
       <!-- All drafts are required to have a security considerations section. See RFC 3552 for a guide. -->
       <name>Security Considerations</name>
       <t>This document should not affect the security of the Internet. [CHECK]</t>
+    </section>
+
+    <section>
+      <name>Example Use Cases</name>
+      <section>
+        <name>Example - Property Termination</name>
+        <t>Assuming the 'run' value is processed by the server as a boolean,
+          and if the 'run' value is false, the process is aborted early:
+          ~~~http
+          POST /api/example HTTP/1.1
+          Host: example.com
+          Content-Type: application/json
+
+          { "run": "false" }
+          ~~~
+          
+          ~~~http
+          HTTP/1.1 2XX Aborted
+          Content-Type: application/json
+
+          {
+            "reason": "Received 'run == false'.",
+            "process": "example-process-id"
+          }
+          ~~~
+
+          Here, the request was aborted because the 'run' value of the
+          request body was set to false.</t>
+      </section>
+      <t>terminate process with body property, early exit because of unauth</t>
     </section>
     
     <!-- NOTE: The Acknowledgements and Contributors sections are at the end of this template -->
