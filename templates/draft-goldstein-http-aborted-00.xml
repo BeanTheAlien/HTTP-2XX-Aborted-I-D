@@ -101,7 +101,7 @@
          use by search engines. -->
 
     <abstract>
-      <t>This document proposes the HTTP status code 209 (Aborted),
+      <t>This document proposes the HTTP status code 2XX (Aborted),
         indicating that a request or associated operation was
         intentionally terminated before its intended completion.</t>
     </abstract>
@@ -111,7 +111,10 @@
   <middle>
     <section>
       <name>Introduction</name>
-      <t>Introductory text [REPLACE]</t>
+      <!-- Your I-D must include an Introduction section that (among other things) explains the motivation for the I-D and (if appropriate) describes the applicability of the document, e.g., whether it specifies a protocol, provides a discussion of some problem, is simply of interest to the Internet community, or provides a status report on some activity. The Introduction must call out any RFCs an I-D intends to obsolete or update This may result in some duplication of text between the Abstract and the Introduction; this is acceptable. -->
+      <t>This document proposes the HTTP status code 2XX (Aborted),
+        indicating that a request or associated operation was
+        intentionally terminated before its intended completion.</t>
       
       <section>
         <name>Requirements Language</name>
@@ -123,12 +126,21 @@
           all capitals, as shown here.</t>
       </section>
       <!-- [CHECK] The 'Requirements Language' section is optional -->
-
     </section>
     
     <section>
       <name>Status Code 2XX (Aborted)</name>
-      <t>TODO</t>
+      <t>The 2XX (Aborted) status code represents a process being
+        intentionally terminated before its intended completion.
+        
+        2XX (Aborted) SHOULD NOT be used to represent a failed
+        or unexpected early termination inside a server environment.
+        
+        When a server responds with a 2XX (Aborted) status, the
+        response body SHOULD specify a reason the status was raised
+        (e.g., a specific parameter in the request matches a
+        pre-determined 'early-fail', and thus the server aborts
+        continuing). This SHOULD be done inside the response body (section 6.4 of [HTTP]).</t>
     </section>
     
     <section>
@@ -152,6 +164,36 @@
       <t>This memo includes no request to IANA. [CHECK]</t>
     </section>
     
+
+    <!-- RFC 3552 describes current best practices about writing a Security Considerations section. This section is mandatory in all documents.
+
+    The text of this section must have a meaningful exploration of security issues raised by the proposal, which should include both risks and a description of solutions or workarounds. It is rare that technical work can legitimately make a claim like "This protocol introduces no security considerations," so it needs to be fairly obvious for that to be believable, or the document will be returned for further development. Procedural documents, however, more commonly can claim no added security risk.
+
+    Some other references that may be useful when crafting this section are:
+
+    Pervasive Monitoring Is an Attack (https://rfc-editor.org/info/rfc7258)
+    Internet Security Glossary, Version 2 (https://rfc-editor.org/info/rfc4949)
+    Guidelines for Specifying the Use of IPsec Version 2 (https://rfc-editor.org/info/rfc5406)
+    Guidelines for Authors and Reviewers of MIB Documents (https://rfc-editor.org/info/rfc4181)
+    Security Guidelines for IETF MIB Modules (https://trac.ietf.org/trac/ops/wiki/mib-security)
+    YANG Security Considerations (https://trac.ietf.org/trac/ops/wiki/yang-security-guidelines)
+    
+    RFC 3552 (https://www.rfc-editor.org/info/rfc3552/)
+    -->
+    <!--
+      CONSIDERATIONS:
+      • Default heuristic caching (RFC 9110 Section 15.3): Unlike 4xx or 5xx codes, certain 2xx responses (like 200, 203, 204, 206) are cacheable by default unless explicitly prohibited. If your new 2xx code is defined as heuristically cacheable, shared caches might store and serve user-specific or sensitive data to other users.
+      • Fallback to 200 OK by older intermediaries: Per RFC 9110 Section 15, an HTTP client or proxy that does not recognize a new 2xx status code must treat it as equivalent to 200 OK. You must document whether treating the response as a standard 200 OK causes security or state-synchronization issues (for example, if the body is empty or represents a partial/conditional success).
+      • Cross-Origin Resource Sharing (CORS) and browser behavior: Browsers generally allow scripts to read responses with 2xx status codes when CORS checks pass, or trigger specific opaque response handling. If the 2xx code carries metadata in headers or body that bypasses normal application logic, cross-origin attackers could infer state.
+      • Request smuggling and framing ambiguities: Because 2xx codes (unlike 204 No Content) typically allow a message body, you must be explicit about content-length and framing rules. Ambiguity around whether a body is permitted can lead to HTTP response splitting or desynchronization attacks on proxies.
+      • False sense of completion / downgrade attacks: If an attacker or misconfigured intermediary alters a response to your new 2xx code (or downgrades it to 200 OK), clients might assume a security-critical operation (like policy enforcement or verification) succeeded when it did not.
+
+      In your draft, you should:
+      1. Reference the general security considerations of RFC 9110 (and RFC 9112 / RFC 9113 if relevant).
+      2. State the caching behavior clearly (e.g., whether Cache-Control directives are required).
+      3. Explain the security impact when a legacy client treats the code as 200 OK.
+      4. Note any sensitive information exposed by the status code's semantics or accompanying headers.
+     -->
     <section anchor="Security">
       <!-- All drafts are required to have a security considerations section. See RFC 3552 for a guide. -->
       <name>Security Considerations</name>
