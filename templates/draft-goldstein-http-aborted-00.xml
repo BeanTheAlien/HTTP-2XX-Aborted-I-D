@@ -15,6 +15,9 @@
   https://authors.ietf.org/content-guidelines-overview
   https://www.ietf.org/ietf-ftp/rfc/rfc9110.pdf?utm_source=chatgpt.com#page=145
   https://httpwg.org/CONTRIBUTING.html
+  https://www.rfc-editor.org/info/rfc9110/#section-16.2
+  https://www.rfc-editor.org/info/rfc9111/
+  https://www.rfc-editor.org/info/rfc3552/
 -->
 
 <?xml-model href="rfc7991bis.rnc"?>  <!-- Required for schema validation and schema-aware editing -->
@@ -97,6 +100,7 @@
     <keyword>http</keyword>
     <keyword>status</keyword>
     <keyword>code</keyword>
+    <keyword>aborted</keyword>
     <!-- [REPLACE/DELETE]. Multiple allowed.  Keywords are incorporated into HTML output files for 
          use by search engines. -->
 
@@ -140,12 +144,59 @@
         response body SHOULD specify a reason the status was raised
         (e.g., a specific parameter in the request matches a
         pre-determined 'early-fail', and thus the server aborts
-        continuing). This SHOULD be done inside the response body (section 6.4 of [HTTP]).</t>
+        continuing). This SHOULD be done inside the response body
+        (section 6.4 of [HTTP]).
+        
+        Additionally, servers MAY utilize status code 2XX (Aborted)
+        when a client aborts the in-flight HTTP request (e.g., from
+        an AbortController).
+        
+        Any server can respond with a 2XX (Aborted) status code,
+        including intermediaries (Section 3.7 of [HTTP]) that
+        determines the action should be terminated.</t>
     </section>
     
+    <!-- ## 3. The 4XX (Example Status) Status Code
+
+The 4XX (Example Status) status code indicates that the server understands the
+request, but refuses to fulfill it because [generic condition].
+
+Unlike 403 (Forbidden), which indicates general lack of authorization, 4XX
+specifically signals that [distinct semantic difference]. A client receiving
+this response SHOULD NOT automatically repeat the request without modification.
+
+A server generating a 4XX response SHOULD include a representation containing
+an explanation of the error situation, and whether it is a temporary or
+permanent condition.
+
+Responses with the 4XX status code are not cacheable by default unless
+indicated otherwise by explicit freshness information (see Section 4.2.1 of
+[RFC9111]).
+ -->
     <section>
       <name>Semantics</name>
-      <t>TODO</t>
+      <t>The 2XX (Aborted) status code indicates that a request
+      or associated operation was intentionally terminated before
+      its intended completion.
+      
+      There is a distinct lack of status codes that communicate
+      an intentional process abortion. The closest replication
+      is with status code 200 (OK) with a response body that
+      indicates the abortion.
+      
+      When a client receives a 2XX (Aborted), it SHOULD be treated
+      the same as 200 (OK). However, clients MAY throw an AbortedError
+      (or any similar error). In the event a client throws an error,
+      the error MUST be clearly isolated from the request, such that
+      it is obvious the request did not directly cause the error,
+      instead that it was a client action upon receiving the code.
+      
+      Servers that generate a 2XX (Aborted) response SHOULD include
+      a reason for why the process was aborted and MAY include a
+      name or other unique identifier of what process was aborted.
+      
+      2XX (Aborted) responses are not heuristically cacheable (Section
+      4.2.1 of [RFC9111]).</t>
     </section>
 
     <section>
@@ -155,7 +206,16 @@
 
     <section>
       <name>Caching Considerations</name>
-      <t>TODO</t>
+      <t>2XX (Aborted) responses are not heuristically cacheable (Section
+      4.2.1 of [RFC9111]).
+      
+      Since 2XX (Aborted) responses can only be inferred to be definitely
+      applicable when the server is in the same state that is is at
+      the time of the response. Additionally, since a 2XX (Aborted)
+      response can be returned due to a value within the request body
+      or by other fields of the request, it cannot be inferred that
+      a new request (with potentially varied headers to the original
+      request), 2XX (Aborted) responses cannot be cached.</t>
     </section>
     
     <section anchor="IANA">
@@ -211,6 +271,9 @@
         
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8174.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9110.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9111.xml"/>
         <!-- The recommended and simplest way to include a well known reference -->
         
       </references>
