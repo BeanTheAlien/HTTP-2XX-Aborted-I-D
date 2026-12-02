@@ -139,21 +139,26 @@
         
         2XX (Aborted) SHOULD NOT be used to represent a failed
         or unexpected early termination inside a server environment.
+
+        2XX (Aborted) MUST indicate that an operation was aborted,
+        but with no guarantee that partial results were retained.
+        It is RECOMMENDED that 2XX (Aborted) represents a successful
+        abortion, with failure in the process raising a 5xx status.
         
         When a server responds with a 2XX (Aborted) status, the
         response body SHOULD specify a reason the status was raised
         (e.g., a specific parameter in the request matches a
         pre-determined 'early-fail', and thus the server aborts
         continuing). This SHOULD be done inside the response body
-        (section 6.4 of [HTTP]).
+        (section 6.4 of <xref target="HTTP"/>).
         
         Additionally, servers MAY utilize status code 2XX (Aborted)
-        when a client aborts the in-flight HTTP request (e.g., from
-        an AbortController).
+        when a client aborts the in-flight HTTP request (e.g., via
+        AbortController).
         
         Any server can respond with a 2XX (Aborted) status code,
-        including intermediaries (Section 3.7 of [HTTP]) that
-        determines the action should be terminated.</t>
+        including intermediaries (Section 3.7 of <xref target="HTTP"/>)
+        that determines the action should be terminated.</t>
     </section>
     
     <!-- ## 3. The 4XX (Example Status) Status Code
@@ -196,7 +201,7 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
         name or other unique identifier of what process was aborted.
         
         2XX (Aborted) responses are not heuristically cacheable (Section
-        4.2.1 of [RFC9111]).</t>
+        4.2.1 of <xref target="RFC9111"/>).</t>
     </section>
 
     <section>
@@ -204,34 +209,31 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
       <section>
         <name>Origin Server Requirements</name>
         <t>When an origin server responds with a 2XX (Aborted) status,
-          the response body MUST be in either formats application/json
-          or application/problem+json.
+          responses SHOULD include information describing the reason for
+          the operation's termination when such information is available
+          and relevant, and MAY include a name or other unique identifier
+          of what process was aborted. The response body MAY be omitted.
           
-          If the response body type is application/problem+json, the
-          body must adhere to the problem JSON format (Section 3.1 of
-          [RFC9457]).
-            
-          Otherwise, the JSON body SHOULD contain a reason why the process
-          was aborted, and a name or other unique identifier of what
-          process was aborted.</t>
+          In environments where security is a primary concern, responses
+          MUST NOT include an identifier of what process was aborted.</t>
       </section>
       <section>
         <name>Intermediary Requirements</name>
         <t>Intermediaries MUST forward unmodified 2XX (Aborted) responses
           except as required by HTTP message forwarding rules (Section 7.6
-          of [RFC9110]).
+          of <xref target="RFC9110"/>).
           
           Responses with the 2XX (Aborted) status code are not cacheable
           unless explicit freshness lifetime information is provided via
           header fields such as Cache-Control or Expires (Section 4.2.2 of
-          [RFC9111]).</t>
+          <xref target="RFC9111"/>).</t>
       </section>
       <section>
         <name>Client Requirements</name>
         <t>When a client receives a 2XX (Aborted) response, the client
           MUST NOT automatically repeat the request without updating
           the request to the instructions provided by the response's
-          reason.</t>
+          reason, should a reason be available.</t>
       </section>
       <!-- X.2. Intermediary Requirements
 
@@ -305,30 +307,98 @@ Upon receiving a [Status Code Number] response, a client:
       <name>Example Use Cases</name>
       <section>
         <name>Example - Property Termination</name>
-        <t>Assuming the 'run' value is processed by the server as a boolean,
-          and if the 'run' value is false, the process is aborted early:
-          ~~~http
-          POST /api/example HTTP/1.1
-          Host: example.com
-          Content-Type: application/json
+        <t>Assuming the 'run' value is processed by the server
+          as a boolean, and if the 'run' value is false, the
+          process is aborted early:
+          <sourcecode type="http" markers="true" name="example_property_termination_request.http">
+            <![CDATA[
+              POST /api/example HTTP/1.1
+              Host: www.example.com
+              Content-Type: application/json
 
-          { "run": "false" }
-          ~~~
+              { "run": "false" }
+            ]]>
+          </sourcecode>
+          <sourcecode type="http" markers="true" name="example_property_termination_response.http">
+            <![CDATA[
+              HTTP/1.1 2XX Aborted
+              Content-Type: application/json
+
+              {
+                "reason": "Received 'run == false'.",
+                "process": "example-process-id"
+              }
+            ]]>
+          </sourcecode>
+          Here, the request was aborted because the 'run' value
+          of the request body was set to false.
           
-          ~~~http
-          HTTP/1.1 2XX Aborted
-          Content-Type: application/json
-
-          {
-            "reason": "Received 'run == false'.",
-            "process": "example-process-id"
-          }
-          ~~~
-
-          Here, the request was aborted because the 'run' value of the
-          request body was set to false.</t>
+          Since the action was non-erroneous and intended,
+          the 2XX (Aborted) status is fitting here.</t>
       </section>
-      <t>terminate process with body property, early exit because of unauth</t>
+      <section>
+        <name>Example - Upload Cancel</name>
+        <t>If a cancelation for a file upload is sent to a
+          server, a 2XX (Aborted) response can signify the
+          acknowledgement.
+
+          After this upload:
+          <sourcecode type="http" markers="true" name="example_upload_request.http">
+            <![CDATA[
+              POST /api/upload HTTP/1.1
+              Host: www.example.com
+              Content-Type: multipart/form-data; boundry=----Boundary123
+              
+              ------Boundary123
+              Content-Disposition: form-data; name="content"; filename="example.png"
+              Content-Type: image/png
+
+              10101
+
+              ------Boundary123--
+            ]]>
+          </sourcecode>
+          <sourcecode type="http" markers="true" name="example_upload_response.http">
+            <![CDATA[
+              HTTP/1.1 200 OK
+              Content-Type: application/json
+
+              {
+                "success": "true",
+                "message": "Content being uploaded!",
+                "cancel_token": "sample123"
+              }
+            ]]>
+          </sourcecode>
+          The server can respond to the cancelation:
+          <sourcecode type="http" markers="true" name="example_upload_cancel_request.http">
+            <![CDATA[
+              POST /api/cancel HTTP/1.1
+              Host: www.example.com
+              Content-Type: application/json
+              
+              { "cancel_token": "sample123" }
+            ]]>
+          </sourcecode>
+          <sourcecode type="http" markers="true" name="example_upload_cancel_response.http">
+            <![CDATA[
+              HTTP/1.1 2XX Aborted
+              Content-Type: application/json
+
+              {
+                "reason": "User requested upload cancel",
+                "process": "upload-sample123"
+              }
+            ]]>
+          </sourcecode>
+          By client request, the uploading process
+          was aborted, hence the 2XX (Aborted) status.
+          
+          While there is no guarantee the file is being now
+          removed, the server makes an acknowledgement that
+          the upload was canceled.</t>
+      </section>
+      <!-- <t>terminate process with body property, early exit because of unauth</t> -->
     </section>
     
     <!-- NOTE: The Acknowledgements and Contributors sections are at the end of this template -->
