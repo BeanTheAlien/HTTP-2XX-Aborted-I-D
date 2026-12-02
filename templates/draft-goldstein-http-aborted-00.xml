@@ -300,7 +300,18 @@ Upon receiving a [Status Code Number] response, a client:
     <section anchor="Security">
       <!-- All drafts are required to have a security considerations section. See RFC 3552 for a guide. -->
       <name>Security Considerations</name>
-      <t>This document should not affect the security of the Internet. [CHECK]</t>
+      <t>Since 2XX (Aborted) MAY include identifying information
+        for what process was aborted, routing traffic through
+        untrusted intermediaries allows the intermediary to
+        potentially gain access to information specifically for
+        the client. To prevent this, servers MUST NOT send an
+        identifier for the aborted process in environments where
+        security is a primary concern.
+        
+        If older clients, servers or intermediaries that do not
+        recognize the 2XX (Aborted) status code, a fallback to
+        200 (OK) (Section 15 of <xref target="RFC9110">) introduces
+        no security risks.</t>
     </section>
 
     <section>
