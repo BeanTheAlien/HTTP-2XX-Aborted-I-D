@@ -308,10 +308,14 @@ Upon receiving a [Status Code Number] response, a client:
         identifier for the aborted process in environments where
         security is a primary concern.
         
-        If older clients, servers or intermediaries that do not
-        recognize the 2XX (Aborted) status code, a fallback to
-        200 (OK) (Section 15 of <xref target="RFC9110">) introduces
-        no security risks.</t>
+        If older intermediaries that do not recognize the 2XX (Aborted)
+        status code, a fallback to 200 (OK) (Section 15 of
+        <xref target="RFC9110">) introduces no security risks.
+        
+        Due to 2XX (Aborted) specifically referring to a process
+        being aborted, potential downgrade attacks on responses
+        being degraded to 200 (OK) is not a concern, only that
+        200 (OK) may represent a different response status.</t>
     </section>
 
     <section>
