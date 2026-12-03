@@ -37,7 +37,7 @@
 <rfc
   xmlns:xi="http://www.w3.org/2001/XInclude"
   category="std"
-  docName="draft-goldstein-http-aborted-00"
+  docName="draft-goldstein-httpbis-aborted-00"
   ipr="trust200902"
   obsoletes=""
   updates=""
@@ -57,7 +57,7 @@
     <title abbrev="HTTP 2XX Aborted Draft">HTTP Status Code 2XX (Aborted)</title>
     <!--  [REPLACE/DELETE] abbrev. The abbreviated title is required if the full title is longer than 39 characters -->
 
-    <seriesInfo name="Internet-Draft" value="draft-goldstein-http-aborted-00"/>
+    <seriesInfo name="Internet-Draft" value="draft-goldstein-httpbis-aborted-00"/>
    
     <author fullname="Benjamin Allen Goldstein" initials="B." role="editor" surname="Goldstein">
       <!-- [CHECK]
