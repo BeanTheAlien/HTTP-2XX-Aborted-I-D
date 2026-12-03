@@ -3,7 +3,7 @@ This repo is a fork of the original RFCXML repo.
 
 It is dedicated to the Internet-Draft (I-D) for the proposed HTTP 2XX (Aborted) status code.
 
-You can contribute to the draft in the [[templates/draft-goldstein-httpbis-aborted-00.xml]]
+You can contribute to the draft in the [templates/draft-goldstein-httpbis-aborted-00.xml](https://github.com/BeanTheAlien/HTTP-2XX-Aborted-I-D/blob/main/templates/draft-goldstein-httpbis-aborted-00.xml)
 
 # RFCXML
 This repository is for files associated with the RFCXML language.  For more information on RFCXML see the [authors.ietf.org](https://authors.ietf.org) site, particularly [RFCXML Overview and Background](https://authors.ietf.org/en/rfcxml-overview) and [RFCXML Vocabulary Reference](https://authors.ietf.org/en/rfcxml-vocabulary).
