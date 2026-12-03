@@ -43,7 +43,7 @@
   updates=""
   submissionType="IETF"
   xml:lang="en"
-  version="3">
+  version="1">
 <!-- [REPLACE] 
        * docName with name of your draft
      [CHECK] 
@@ -264,7 +264,12 @@ Upon receiving a [Status Code Number] response, a client:
     <section anchor="IANA">
     <!-- All drafts are required to have an IANA considerations section. See RFC 8126 for a guide.-->
       <name>IANA Considerations</name>
-      <t>This memo includes no request to IANA. [CHECK]</t>
+      <t>IANA is requested to assign a new value within the "Hypertext
+        Transfer Protocol (HTTP) Status Code Registry" registry RFC9110:
+        * Value: 2XX
+        * Description: Aborted
+        <!-- [REPLACE] with RFC number after publication -->
+        * Reference: [This Document]</t>
     </section>
     
 
@@ -329,8 +334,8 @@ Upon receiving a [Status Code Number] response, a client:
       <name>Example Use Cases</name>
       <section>
         <name>Example - Property Termination</name>
-        <t>Assuming the 'run' value is processed by the server
-          as a boolean, and if the 'run' value is false, the
+        <t>Assuming the 'foo' value is processed by the server
+          as a string, and if the 'foo' value is 'bar', the
           process is aborted early:
           <sourcecode type="http" markers="true" name="example_property_termination_request.http">
             <![CDATA[
@@ -338,7 +343,7 @@ Upon receiving a [Status Code Number] response, a client:
               Host: www.example.com
               Content-Type: application/json
 
-              { "run": "false" }
+              { "foo": "bar" }
             ]]>
           </sourcecode>
           <sourcecode type="http" markers="true" name="example_property_termination_response.http">
@@ -347,12 +352,12 @@ Upon receiving a [Status Code Number] response, a client:
               Content-Type: application/json
 
               {
-                "reason": "Received 'run == false'.",
+                "reason": "Foobar.",
                 "process": "example-process-id"
               }
             ]]>
           </sourcecode>
-          Here, the request was aborted because the 'run' value
+          Here, the request was aborted because the 'foo' value
           of the request body was set to false.
           
           Since the action was non-erroneous and intended,
@@ -419,6 +424,43 @@ Upon receiving a [Status Code Number] response, a client:
           While there is no guarantee the file is being now
           removed, the server makes an acknowledgement that
           the upload was canceled.</t>
+      </section>
+      <section>
+        <name>Example - Pre-condition Failed</name>
+        <t>Similar to the Property Termination example, if there
+          is a pre-condition that is non-erroneous, 2XX (Aborted)
+          can be returned as an indication the request was dropped.
+          
+          In this example, a server receives a string and sends a
+          random response from a set collection. However, the maintainer
+          noticed they received too many "hello" and "hi" messages,
+          so they implemented a change to abort when receiving those
+          messages:
+          <sourcecode type="http" markers="true" name="example_precondition_failed_request.http">
+            <![CDATA[
+              POST /api/message HTTP/1.1
+              Host: www.example.com
+              Content-Type: application/json
+              
+              { "message": "hi" }
+            ]]>
+          </sourcecode>
+          <sourcecode type="http" markers="true" name="example_precondition_failed_response.http">
+            <![CDATA[
+              HTTP/1.1 2XX Aborted
+              Content-Type: application/json
+
+              {
+                "reason": "No more hellos! >:(",
+                "process": "message-example"
+              }
+            ]]>
+          </sourcecode>
+          Here, due to the message being 'hi', the process is aborted,
+          and responds with 2XX (Aborted).
+          
+          While critical infastructure should use an error response,
+          for something like this example, 2XX (Aborted) is fitting.</t>
       </section>
       <!-- <t>terminate process with body property, early exit because of unauth</t> -->
     </section>
