@@ -67,16 +67,6 @@
       
     <!-- all of the following elements are optional -->
       <address>
-        <postal>
-          <!-- Reorder these if your country does things differently -->
-          <street>Emerald</street>
-          <city>Naperville</city>
-          <region>Midwest</region>
-          <code>60540</code>
-          <country>US</country>
-          <!-- Uses two letter country code -->
-        </postal>        
-        <phone>+13314448898</phone>
         <email>ben.allen.goldstein@gmail.com</email>  
         <!-- Can have more than one <email> element -->
         <uri>https://beanthealien.github.io/</uri>
@@ -142,23 +132,19 @@
 
         2XX (Aborted) MUST indicate that an operation was aborted,
         but with no guarantee that partial results were retained.
-        It is RECOMMENDED that 2XX (Aborted) represents a successful
-        abortion, with failure in the process raising a 5xx status.
+        2XX (Aborted) is RECOMMENDED to indicate that the server
+        was successful in terminating the process.
         
         When a server responds with a 2XX (Aborted) status, the
         response body SHOULD specify a reason the status was raised
         (e.g., a specific parameter in the request matches a
         pre-determined 'early-fail', and thus the server aborts
         continuing). This SHOULD be done inside the response body
-        (section 6.4 of <xref target="HTTP"/>).
+        (section 6.4 of <xref target="RFC9110"/>).
         
-        Additionally, servers MAY utilize status code 2XX (Aborted)
-        when a client aborts the in-flight HTTP request (e.g., via
-        AbortController).
-        
-        Any server can respond with a 2XX (Aborted) status code,
-        including intermediaries (Section 3.7 of <xref target="HTTP"/>)
-        that determines the action should be terminated.</t>
+        The origin server MAY use the 2XX (Aborted) status code.
+        Intermediaries (Section 3.7 of <xref target="RFC9110"/>) SHALL
+        NOT respond to the client with the 2XX (Aborted) status code.</t>
     </section>
     
     <!-- ## 3. The 4XX (Example Status) Status Code
@@ -189,19 +175,16 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
         is with status code 200 (OK) with a response body that
         indicates the abortion.
         
-        When a client receives a 2XX (Aborted), it SHOULD be treated
-        the same as 200 (OK). However, clients MAY throw an AbortedError
-        (or any similar error). In the event a client throws an error,
-        the error MUST be clearly isolated from the request, such that
-        it is obvious the request did not directly cause the error,
-        instead that it was a client action upon receiving the code.
-        
         Servers that generate a 2XX (Aborted) response SHOULD include
         a reason for why the process was aborted and MAY include a
         name or other unique identifier of what process was aborted.
         
         2XX (Aborted) responses are not heuristically cacheable (Section
-        4.2.1 of <xref target="RFC9111"/>).</t>
+        4.2.1 of <xref target="RFC9111"/>).
+
+        2XX (Aborted) status code indicates that the original task
+        was not completed (due to being aborted). The status code
+        SHOULD represent the task was terminated.</t>
     </section>
 
     <section>
@@ -315,12 +298,16 @@ Upon receiving a [Status Code Number] response, a client:
         
         If older intermediaries that do not recognize the 2XX (Aborted)
         status code, a fallback to 200 (OK) (Section 15 of
-        <xref target="RFC9110"/>) introduces no security risks.
+        <xref target="RFC9110"/>) may incorrectly intepret
+        the success status of an operation. This may potentially
+        trick older intermediaries to think an operation was
+        completed, when in reality it was aborted. 
         
         Due to 2XX (Aborted) specifically referring to a process
         being aborted, potential downgrade attacks on responses
-        being degraded to 200 (OK) is not a concern, only that
-        200 (OK) may represent a different response status.
+        being degraded to 200 (OK) may trick clients into believing
+        that a process was successful in its completion, when,
+        in reality, the process was aborted.
         
         Since 2XX (Aborted) permits an OPTIONAL response body,
         which contains an OPTIONAL process name or other identifier,
@@ -332,37 +319,6 @@ Upon receiving a [Status Code Number] response, a client:
 
     <section>
       <name>Example Use Cases</name>
-      <section>
-        <name>Example - Property Termination</name>
-        <t>Assuming the 'foo' value is processed by the server
-          as a string, and if the 'foo' value is 'bar', the
-          process is aborted early:
-          <sourcecode type="http" markers="true" name="example_property_termination_request.http">
-            <![CDATA[
-              POST /api/example HTTP/1.1
-              Host: www.example.com
-              Content-Type: application/json
-
-              { "foo": "bar" }
-            ]]>
-          </sourcecode>
-          <sourcecode type="http" markers="true" name="example_property_termination_response.http">
-            <![CDATA[
-              HTTP/1.1 2XX Aborted
-              Content-Type: application/json
-
-              {
-                "reason": "Foobar.",
-                "process": "example-process-id"
-              }
-            ]]>
-          </sourcecode>
-          Here, the request was aborted because the 'foo' value
-          of the request body was set to false.
-          
-          Since the action was non-erroneous and intended,
-          the 2XX (Aborted) status is fitting here.</t>
-      </section>
       <section>
         <name>Example - Upload Cancel</name>
         <t>If a cancelation for a file upload is sent to a
@@ -425,6 +381,37 @@ Upon receiving a [Status Code Number] response, a client:
           removed, the server makes an acknowledgement that
           the upload was canceled.</t>
       </section>
+      <!-- <section>
+        <name>Example - Property Termination</name>
+        <t>Assuming the 'foo' value is processed by the server
+          as a string, and if the 'foo' value is 'bar', the
+          process is aborted early:
+          <sourcecode type="http" markers="true" name="example_property_termination_request.http">
+            <![CDATA[
+              POST /api/example HTTP/1.1
+              Host: www.example.com
+              Content-Type: application/json
+
+              { "foo": "bar" }
+            ]]>
+          </sourcecode>
+          <sourcecode type="http" markers="true" name="example_property_termination_response.http">
+            <![CDATA[
+              HTTP/1.1 2XX Aborted
+              Content-Type: application/json
+
+              {
+                "reason": "Foobar.",
+                "process": "example-process-id"
+              }
+            ]]>
+          </sourcecode>
+          Here, the request was aborted because the 'foo' value
+          of the request body was set to 'bar'.
+          
+          Since the action was non-erroneous and intended,
+          the 2XX (Aborted) status is fitting here.</t>
+      </section> -->
       <section>
         <name>Example - Pre-condition Failed</name>
         <t>Similar to the Property Termination example, if there
@@ -458,6 +445,10 @@ Upon receiving a [Status Code Number] response, a client:
           </sourcecode>
           Here, due to the message being 'hi', the process is aborted,
           and responds with 2XX (Aborted).
+
+          In this example, the request and application processing
+          succeeded, even if the generation of a specific message was
+          not completed.
           
           While critical infastructure should use an error response,
           for something like this example, 2XX (Aborted) is fitting.</t>
