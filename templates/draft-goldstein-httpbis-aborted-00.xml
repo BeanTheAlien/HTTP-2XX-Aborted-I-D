@@ -309,21 +309,15 @@ Upon receiving a [Status Code Number] response, a client:
         that a process was successful in its completion, when,
         in reality, the process was aborted.
         
-        Since 2XX (Aborted) permits an OPTIONAL response body,
-        which contains an OPTIONAL process name or other identifier,
-        intermediaries could attempt to hijack the response to
-        gain access to the process ID (if specified). If the process
-        ID is sensitive, this could pose a risk to the origin server
-        and possibly client.
-
-           <!-- TODO: ensure this is good -->
-        Additionally, when the response body is specified, intermediaries
-        may attempt to poison the response's abortion reason to send bad
-        instructions to the client. Clients should not blindly trust 2XX
-        (Aborted) responses, and should instead follow the abortion reason
-        when it is clear that it was unmodified. External URLs and other
-        links SHOULD NOT be followed by the client unless validated to be
-        safe.</t>
+        THe optional response body MAY contain a reason or identifier
+        supplied strictly by the origin server. Clients MUST NOT
+        interpret the reason as authorization or instructions to perform
+        security-sensitive actions. Clients should process untrusted
+        responses according to normal input-validation and trust
+        policies. Process identifiers or reasons constaining sensitive 
+        information SHOULD NOT be disclosed by origin servers or
+        intermediaries. Integrity protected transport and other HTTP
+        security requirements apply (Section 4 of <xref target="RFC9110"/>).</t>
     </section>
 
     <section>
