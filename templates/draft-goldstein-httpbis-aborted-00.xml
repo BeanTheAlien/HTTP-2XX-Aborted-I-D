@@ -314,7 +314,16 @@ Upon receiving a [Status Code Number] response, a client:
         intermediaries could attempt to hijack the response to
         gain access to the process ID (if specified). If the process
         ID is sensitive, this could pose a risk to the origin server
-        and possibly client.</t>
+        and possibly client.
+
+           <!-- TODO: ensure this is good -->
+        Additionally, when the response body is specified, intermediaries
+        may attempt to poison the response's abortion reason to send bad
+        instructions to the client. Clients should not blindly trust 2XX
+        (Aborted) responses, and should instead follow the abortion reason
+        when it is clear that it was unmodified. External URLs and other
+        links SHOULD NOT be followed by the client unless validated to be
+        safe.</t>
     </section>
 
     <section>
