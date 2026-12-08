@@ -102,78 +102,18 @@
  
   </front>
 
-  <!-- 
-## **1. Your teacher's question about whether 209 is necessary**
-
-This is the most important criticism, and I wouldn't consider it fully answered yet.
-
-Your teacher is right that some situations should use existing 4xx codes. For example:
-
-- `400 Bad Request`: the request itself is malformed.
-- `409 Conflict`: the requested operation conflicts with the current state.
-- `412 Precondition Failed`: an HTTP conditional request's precondition wasn't met.
-
-But none of those necessarily means "the server deliberately terminated an operation that had already begun, and that termination is the outcome being reported."
-
-That's the gap your proposal needs to establish.
-
-I'd make the distinction explicit in the Introduction: **this code is not intended to replace error responses for rejected requests. It describes intentional termination of an operation, where termination itself is not necessarily an error.**
-
-That is a much stronger argument than simply saying there aren't enough status codes.
-
-## **2. The response body question**
-
-Your explanation is technically defensible, but there's a distinction worth making:
-
-- **HTTP-level requirement:** The response can contain any valid representation, or no body.
-- **Application-level convention:** An API might use JSON with fields such as `reason` and `process`.
-- **Interoperability requirement:** If clients are expected to interpret those fields consistently, their meanings and structure need to be documented.
-
-Your draft currently says the body SHOULD provide a reason, MAY provide a process identifier, and MAY be omitted. It doesn't define a JSON schema.
-
-That's not automatically wrong. A status-code specification doesn't necessarily need to standardize an application's JSON response format.
-
-However, there's a problem in your Client Requirements section: clients MUST NOT repeat a request without updating it according to instructions in the response's reason.
-
-How is a client supposed to follow instructions in a free-form human-readable string?
-
-I'd remove that requirement. A reason should explain what happened, not act as a machine-readable instruction set.
-
-## **3. The security criticism**
-
-Your teacher's point about malicious instructions is interesting, particularly in a world where software agents consume API responses.
-
-Your response correctly cites RFC 9110's discussion of untrusted intermediaries. But that doesn't completely dispose of the concern.
-
-There's a difference between:
-
-- An intermediary modifying or injecting response content.
-- An origin server returning malicious or misleading content.
-- A client interpreting untrusted content as instructions.
-
-Your revised security section now explicitly says clients MUST NOT interpret the reason as authorization or instructions to perform security-sensitive actions. That's a good addition.
-
-RFC 9110 also discusses the danger of interpreting untrusted data as commands or instructions.
-
-I'd keep this addition. Your teacher identified a legitimate concern, and you responded with a concrete mitigation rather than pretending HTTP can magically solve malicious content.
-
-## **4. A few things in the current draft**
-
-I noticed some remaining issues:
-
-- The security section has typos: `THe` and `constaining`.
-- Your precondition example still feels like an application-level refusal rather than an aborted operation. I'd remove it for now.
-- The upload example has `boundry` instead of `boundary`.
-- The template still contains placeholder references, an appendix, and generic acknowledgements.
-- Your IANA section still uses a plain-text bullet list. It would benefit from proper RFCXML formatting.
-  -->
   <middle>
     <section>
       <name>Introduction</name>
       <!-- Your I-D must include an Introduction section that (among other things) explains the motivation for the I-D and (if appropriate) describes the applicability of the document, e.g., whether it specifies a protocol, provides a discussion of some problem, is simply of interest to the Internet community, or provides a status report on some activity. The Introduction must call out any RFCs an I-D intends to obsolete or update This may result in some duplication of text between the Abstract and the Introduction; this is acceptable. -->
       <t>This document proposes the HTTP status code 2XX (Aborted),
         indicating that a request or associated operation was
-        intentionally terminated before its intended completion.</t>
+        intentionally terminated before its intended completion.
+        
+        Stauts code 2XX (Aborted) is not intended to replace error
+        responses for rejected requests. It describes intentional
+        termination of an operation, where termination itself is not
+        necessarily an error.</t>
       
       <section>
         <name>Requirements Language</name>
@@ -243,6 +183,8 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
         Servers that generate a 2XX (Aborted) response SHOULD include
         a reason for why the process was aborted and MAY include a
         name or other unique identifier of what process was aborted.
+        An application MAY use JSON with fields such as <tt>reason</tt>
+        and <tt>process</tt>.
         
         2XX (Aborted) responses are not heuristically cacheable (Section
         4.2.1 of <xref target="RFC9111"/>).
@@ -279,9 +221,7 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
       <section>
         <name>Client Requirements</name>
         <t>When a client receives a 2XX (Aborted) response, the client
-          MUST NOT automatically repeat the request without updating
-          the request to the instructions provided by the response's
-          reason, should a reason be available.</t>
+          MUST NOT automatically repeat the request.</t>
       </section>
       <!-- X.2. Intermediary Requirements
 
@@ -314,10 +254,12 @@ Upon receiving a [Status Code Number] response, a client:
       <name>IANA Considerations</name>
       <t>IANA is requested to assign a new value within the "Hypertext
         Transfer Protocol (HTTP) Status Code Registry" registry RFC9110:
-        * Value: 2XX
-        * Description: Aborted
-        <!-- [REPLACE] with RFC number after publication -->
-        * Reference: [This Document]</t>
+        <ul>
+          <li>Value: 2XX</li>
+          <li>Description: Aborted</li>
+          <!-- [REPLACE] with RFC number after publication -->
+          <li>Reference: [This Document]</li>
+        </ul></t>
     </section>
     
 
@@ -374,12 +316,12 @@ Upon receiving a [Status Code Number] response, a client:
         that a process was successful in its completion, when,
         in reality, the process was aborted.
         
-        THe optional response body MAY contain a reason or identifier
+        The optional response body MAY contain a reason or identifier
         supplied strictly by the origin server. Clients MUST NOT
         interpret the reason as authorization or instructions to perform
         security-sensitive actions. Clients should process untrusted
         responses according to normal input-validation and trust
-        policies. Process identifiers or reasons constaining sensitive 
+        policies. Process identifiers or reasons containing sensitive 
         information SHOULD NOT be disclosed by origin servers or
         intermediaries. Integrity protected transport and other HTTP
         security requirements apply (Section 4 of <xref target="RFC9110"/>).</t>
@@ -398,7 +340,7 @@ Upon receiving a [Status Code Number] response, a client:
             <![CDATA[
               POST /api/upload HTTP/1.1
               Host: www.example.com
-              Content-Type: multipart/form-data; boundry=----Boundary123
+              Content-Type: multipart/form-data; boundary=----Boundary123
               
               ------Boundary123
               Content-Disposition: form-data; name="content"; filename="example.png"
@@ -480,7 +422,7 @@ Upon receiving a [Status Code Number] response, a client:
           Since the action was non-erroneous and intended,
           the 2XX (Aborted) status is fitting here.</t>
       </section> -->
-      <section>
+      <!-- <section>
         <name>Example - Pre-condition Failed</name>
         <t>Similar to the Property Termination example, if there
           is a pre-condition that is non-erroneous, 2XX (Aborted)
@@ -520,11 +462,8 @@ Upon receiving a [Status Code Number] response, a client:
           
           While critical infastructure should use an error response,
           for something like this example, 2XX (Aborted) is fitting.</t>
-      </section>
-      <!-- <t>terminate process with body property, early exit because of unauth</t> -->
+      </section> -->
     </section>
-    
-    <!-- NOTE: The Acknowledgements and Contributors sections are at the end of this template -->
   </middle>
 
   <back>
@@ -541,55 +480,6 @@ Upon receiving a [Status Code Number] response, a client:
         <!-- The recommended and simplest way to include a well known reference -->
         
       </references>
- 
-      <references>
-        <name>Informative References</name>
-       
-        <reference anchor="exampleRefMin">
-        <!-- [REPLACE/DELETE] Example minimum reference -->
-          <front>
-            <title>Title [REPLACE]</title>
-            <author initials="Initials [REPLACE]" surname="Surname [REPLACE]">
-              <organization/>
-            </author>
-            <date year="2006"/>
-            <!-- [CHECK] -->
-          </front>
-        </reference>
-
-        <reference anchor="exampleRefOrg" target="http://www.example.com/">
-        <!-- [REPLACE/DELETE] Example reference written by an organization not a person -->
-          <front>
-            <title>Title [REPLACE]</title>
-            <author>
-              <organization>Organization [REPLACE]</organization>
-            </author>
-            <date year="1984"/>
-            <!-- [CHECK] -->
-          </front>
-        </reference>       
-       
-      </references>
     </references>
-    
-    <section>
-      <name>Appendix 1 [REPLACE/DELETE]</name>
-      <t>This becomes an Appendix [REPLACE]</t>
-    </section>
-
-    <section anchor="Acknowledgements" numbered="false">
-      <!-- [REPLACE/DELETE] an Acknowledgements section is optional -->
-      <name>Acknowledgements</name>
-      <t>This template uses extracts from templates written by Pekka Savola, Elwyn Davies and 
-        Henrik Levkowetz. [REPLACE]</t>
-    </section>
-    
-    <section anchor="Contributors" numbered="false">
-      <!-- [REPLACE/DELETE] a Contributors section is optional -->
-      <name>Contributors</name>
-      <t>Thanks to all of the contributors. [REPLACE]</t>
-      <!-- [CHECK] it is optional to add a <contact> record for some or all contributors -->
-    </section>
-    
  </back>
 </rfc>
