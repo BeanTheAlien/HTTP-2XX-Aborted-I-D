@@ -1,29 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 
-     draft-rfcxml-general-template-standard-00
-  
-     This template includes examples of the most commonly used features of RFCXML with comments 
-     explaining how to customise them. This template can be quickly turned into an I-D by editing 
-     the examples provided. Look for [REPLACE], [REPLACE/DELETE], [CHECK] and edit accordingly.
-     Note - 'DELETE' means delete the element or attribute, not just the contents.
-     
-     Documentation is at https://authors.ietf.org/en/templates-and-schemas
--->
 
-<!-- 
-  Some guides:
-  https://authors.ietf.org/content-guidelines-overview
-  https://www.ietf.org/ietf-ftp/rfc/rfc9110.pdf?utm_source=chatgpt.com#page=145
-  https://httpwg.org/CONTRIBUTING.html
-  https://www.rfc-editor.org/info/rfc9110/#section-16.2
-  https://www.rfc-editor.org/info/rfc9111/
-  https://www.rfc-editor.org/info/rfc3552/
--->
-
-<?xml-model href="rfc7991bis.rnc"?>  <!-- Required for schema validation and schema-aware editing -->
-<!-- <?xml-stylesheet type="text/xsl" href="rfc2629.xslt" ?> -->
-<!-- This third-party XSLT can be enabled for direct transformations in XML processors, including most browsers -->
-
+<?xml-model href="rfc7991bis.rnc"?>
 
 <!DOCTYPE rfc [
   <!ENTITY nbsp    "&#160;">
@@ -31,8 +8,6 @@
   <!ENTITY nbhy   "&#8209;">
   <!ENTITY wj     "&#8288;">
 ]>
-<!-- If further character entities are required then they should be added to the DOCTYPE above.
-     Use of an external entity file is not recommended. -->
 
 <rfc
   xmlns:xi="http://www.w3.org/2001/XInclude"
@@ -44,55 +19,28 @@
   submissionType="IETF"
   xml:lang="en"
   version="1">
-<!-- [REPLACE] 
-       * docName with name of your draft
-     [CHECK] 
-       * category should be one of std, bcp, info, exp, historic
-       * ipr should be one of trust200902, noModificationTrust200902, noDerivativesTrust200902, pre5378Trust200902
-       * updates can be an RFC number as NNNN
-       * obsoletes can be an RFC number as NNNN 
--->
 
   <front>
     <title abbrev="HTTP 2XX Aborted Draft">HTTP Status Code 2XX (Aborted)</title>
-    <!--  [REPLACE/DELETE] abbrev. The abbreviated title is required if the full title is longer than 39 characters -->
-
+    
     <seriesInfo name="Internet-Draft" value="draft-goldstein-httpbis-aborted-00"/>
    
     <author fullname="Benjamin Allen Goldstein" initials="B." role="editor" surname="Goldstein">
-      <!-- [CHECK]
-             * initials should not include an initial for the surname
-             * role="editor" is optional -->
-    <!-- Can have more than one author -->
-      
-    <!-- all of the following elements are optional -->
       <address>
         <email>ben.allen.goldstein@gmail.com</email>  
-        <!-- Can have more than one <email> element -->
         <uri>https://beanthealien.github.io/</uri>
       </address>
     </author>
    
     <date year="2026"/>
-    <!-- On draft submission:
-         * If only the current year is specified, the current day and month will be used.
-         * If the month and year are both specified and are the current ones, the current day will
-           be used
-         * If the year is not the current one, it is necessary to specify at least a month and day="1" will be used.
-    -->
 
     <area>General</area>
     <workgroup>Internet Engineering Task Force</workgroup>
-    <!-- "Internet Engineering Task Force" is fine for individual submissions.  If this element is 
-          not present, the default is "Network Working Group", which is used by the RFC Editor as 
-          a nod to the history of the RFC Series. -->
 
     <keyword>http</keyword>
     <keyword>status</keyword>
     <keyword>code</keyword>
     <keyword>aborted</keyword>
-    <!-- [REPLACE/DELETE]. Multiple allowed.  Keywords are incorporated into HTML output files for 
-         use by search engines. -->
 
     <abstract>
       <t>This document proposes the HTTP status code 2XX (Aborted),
@@ -105,12 +53,11 @@
   <middle>
     <section>
       <name>Introduction</name>
-      <!-- Your I-D must include an Introduction section that (among other things) explains the motivation for the I-D and (if appropriate) describes the applicability of the document, e.g., whether it specifies a protocol, provides a discussion of some problem, is simply of interest to the Internet community, or provides a status report on some activity. The Introduction must call out any RFCs an I-D intends to obsolete or update This may result in some duplication of text between the Abstract and the Introduction; this is acceptable. -->
       <t>This document proposes the HTTP status code 2XX (Aborted),
         indicating that a request or associated operation was
         intentionally terminated before its intended completion.
         
-        Stauts code 2XX (Aborted) is not intended to replace error
+        Status code 2XX (Aborted) is not intended to replace error
         responses for rejected requests. It describes intentional
         termination of an operation, where termination itself is not
         necessarily an error.</t>
@@ -124,7 +71,6 @@
           <xref target="RFC8174"/> when, and only when, they appear in
           all capitals, as shown here.</t>
       </section>
-      <!-- [CHECK] The 'Requirements Language' section is optional -->
     </section>
     
     <section>
@@ -151,24 +97,7 @@
         Intermediaries (Section 3.7 of <xref target="RFC9110"/>) SHALL
         NOT respond to the client with the 2XX (Aborted) status code.</t>
     </section>
-    
-    <!-- ## 3. The 4XX (Example Status) Status Code
 
-The 4XX (Example Status) status code indicates that the server understands the
-request, but refuses to fulfill it because [generic condition].
-
-Unlike 403 (Forbidden), which indicates general lack of authorization, 4XX
-specifically signals that [distinct semantic difference]. A client receiving
-this response SHOULD NOT automatically repeat the request without modification.
-
-A server generating a 4XX response SHOULD include a representation containing
-an explanation of the error situation, and whether it is a temporary or
-permanent condition.
-
-Responses with the 4XX status code are not cacheable by default unless
-indicated otherwise by explicit freshness information (see Section 4.2.1 of
-[RFC9111]).
- -->
     <section>
       <name>Semantics</name>
       <t>The 2XX (Aborted) status code indicates that a request
@@ -191,7 +120,8 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
 
         2XX (Aborted) status code indicates that the original task
         was not completed (due to being aborted). The status code
-        SHOULD represent the task was terminated.</t>
+        SHOULD represent the task was terminated, and that the server
+        was successful in its termination..</t>
     </section>
 
     <section>
@@ -223,20 +153,6 @@ indicated otherwise by explicit freshness information (see Section 4.2.1 of
         <t>When a client receives a 2XX (Aborted) response, the client
           MUST NOT automatically repeat the request.</t>
       </section>
-      <!-- X.2. Intermediary Requirements
-
-Intermediaries (such as proxies, gateways, and caches) MUST forward [Status Code Number] responses unmodified, except as required by standard HTTP message forwarding rules (Section 7.6 of RFC 9110).
-Responses with the [Status Code Number] status code are not cacheable by default [or: cacheable by default] unless explicit freshness lifetime information is provided via header fields such as Cache-Control or Expires (Section 4.2.2 of RFC 9111).
-
-X.3. Client Requirements
-
-Upon receiving a [Status Code Number] response, a client:
-• MUST NOT automatically repeat the exact same request without [specify what must change first, e.g., user intervention, updating credentials, or waiting for the duration specified in a Retry-After header].
-• SHOULD [specify recommended client behavior, such as surfacing the error representation to the user or falling back to an alternative workflow].
-• MAY [specify optional client optimizations or recovery paths].
-
-
--->
     </section>
 
     <section anchor="caching-considerations">
@@ -246,11 +162,11 @@ Upon receiving a [Status Code Number] response, a client:
           response depends on transient server state as well as the
           specific request payload and header fields, a cache MUST NOT
           store or reuse a 2XX (Aborted) response unless explicit freshness
-          information is provided by the origin server.</t>
+          information is provided by the origin server in headers such
+          as Cache-Control or Expires (Section 4.2.2 of <xref target="RFC9111"/>).</t>
     </section>
     
     <section anchor="IANA">
-    <!-- All drafts are required to have an IANA considerations section. See RFC 8126 for a guide.-->
       <name>IANA Considerations</name>
       <t>IANA is requested to assign a new value within the "Hypertext
         Transfer Protocol (HTTP) Status Code Registry" registry RFC9110:
@@ -261,39 +177,8 @@ Upon receiving a [Status Code Number] response, a client:
           <li>Reference: [This Document]</li>
         </ul></t>
     </section>
-    
 
-    <!-- RFC 3552 describes current best practices about writing a Security Considerations section. This section is mandatory in all documents.
-
-    The text of this section must have a meaningful exploration of security issues raised by the proposal, which should include both risks and a description of solutions or workarounds. It is rare that technical work can legitimately make a claim like "This protocol introduces no security considerations," so it needs to be fairly obvious for that to be believable, or the document will be returned for further development. Procedural documents, however, more commonly can claim no added security risk.
-
-    Some other references that may be useful when crafting this section are:
-
-    Pervasive Monitoring Is an Attack (https://rfc-editor.org/info/rfc7258)
-    Internet Security Glossary, Version 2 (https://rfc-editor.org/info/rfc4949)
-    Guidelines for Specifying the Use of IPsec Version 2 (https://rfc-editor.org/info/rfc5406)
-    Guidelines for Authors and Reviewers of MIB Documents (https://rfc-editor.org/info/rfc4181)
-    Security Guidelines for IETF MIB Modules (https://trac.ietf.org/trac/ops/wiki/mib-security)
-    YANG Security Considerations (https://trac.ietf.org/trac/ops/wiki/yang-security-guidelines)
-    
-    RFC 3552 (https://www.rfc-editor.org/info/rfc3552/)
-    -->
-    <!--
-      CONSIDERATIONS:
-      • Default heuristic caching (RFC 9110 Section 15.3): Unlike 4xx or 5xx codes, certain 2xx responses (like 200, 203, 204, 206) are cacheable by default unless explicitly prohibited. If your new 2xx code is defined as heuristically cacheable, shared caches might store and serve user-specific or sensitive data to other users.
-      • Fallback to 200 OK by older intermediaries: Per RFC 9110 Section 15, an HTTP client or proxy that does not recognize a new 2xx status code must treat it as equivalent to 200 OK. You must document whether treating the response as a standard 200 OK causes security or state-synchronization issues (for example, if the body is empty or represents a partial/conditional success).
-      • Cross-Origin Resource Sharing (CORS) and browser behavior: Browsers generally allow scripts to read responses with 2xx status codes when CORS checks pass, or trigger specific opaque response handling. If the 2xx code carries metadata in headers or body that bypasses normal application logic, cross-origin attackers could infer state.
-      • Request smuggling and framing ambiguities: Because 2xx codes (unlike 204 No Content) typically allow a message body, you must be explicit about content-length and framing rules. Ambiguity around whether a body is permitted can lead to HTTP response splitting or desynchronization attacks on proxies.
-      • False sense of completion / downgrade attacks: If an attacker or misconfigured intermediary alters a response to your new 2xx code (or downgrades it to 200 OK), clients might assume a security-critical operation (like policy enforcement or verification) succeeded when it did not.
-
-      In your draft, you should:
-      1. Reference the general security considerations of RFC 9110 (and RFC 9112 / RFC 9113 if relevant).
-      2. State the caching behavior clearly (e.g., whether Cache-Control directives are required).
-      3. Explain the security impact when a legacy client treats the code as 200 OK.
-      4. Note any sensitive information exposed by the status code's semantics or accompanying headers.
-     -->
     <section anchor="Security">
-      <!-- All drafts are required to have a security considerations section. See RFC 3552 for a guide. -->
       <name>Security Considerations</name>
       <t>Since 2XX (Aborted) MAY include identifying information
         for what process was aborted, routing traffic through
@@ -389,80 +274,8 @@ Upon receiving a [Status Code Number] response, a client:
           
           While there is no guarantee the file is being now
           removed, the server makes an acknowledgement that
-          the upload was canceled.</t>
+          the upload was successfully canceled.</t>
       </section>
-      <!-- <section>
-        <name>Example - Property Termination</name>
-        <t>Assuming the 'foo' value is processed by the server
-          as a string, and if the 'foo' value is 'bar', the
-          process is aborted early:
-          <sourcecode type="http" markers="true" name="example_property_termination_request.http">
-            <![CDATA[
-              POST /api/example HTTP/1.1
-              Host: www.example.com
-              Content-Type: application/json
-
-              { "foo": "bar" }
-            ]]>
-          </sourcecode>
-          <sourcecode type="http" markers="true" name="example_property_termination_response.http">
-            <![CDATA[
-              HTTP/1.1 2XX Aborted
-              Content-Type: application/json
-
-              {
-                "reason": "Foobar.",
-                "process": "example-process-id"
-              }
-            ]]>
-          </sourcecode>
-          Here, the request was aborted because the 'foo' value
-          of the request body was set to 'bar'.
-          
-          Since the action was non-erroneous and intended,
-          the 2XX (Aborted) status is fitting here.</t>
-      </section> -->
-      <!-- <section>
-        <name>Example - Pre-condition Failed</name>
-        <t>Similar to the Property Termination example, if there
-          is a pre-condition that is non-erroneous, 2XX (Aborted)
-          can be returned as an indication the request was dropped.
-          
-          In this example, a server receives a string and sends a
-          random response from a set collection. However, the maintainer
-          noticed they received too many "hello" and "hi" messages,
-          so they implemented a change to abort when receiving those
-          messages:
-          <sourcecode type="http" markers="true" name="example_precondition_failed_request.http">
-            <![CDATA[
-              POST /api/message HTTP/1.1
-              Host: www.example.com
-              Content-Type: application/json
-              
-              { "message": "hi" }
-            ]]>
-          </sourcecode>
-          <sourcecode type="http" markers="true" name="example_precondition_failed_response.http">
-            <![CDATA[
-              HTTP/1.1 2XX Aborted
-              Content-Type: application/json
-
-              {
-                "reason": "No more hellos! >:(",
-                "process": "message-example"
-              }
-            ]]>
-          </sourcecode>
-          Here, due to the message being 'hi', the process is aborted,
-          and responds with 2XX (Aborted).
-
-          In this example, the request and application processing
-          succeeded, even if the generation of a specific message was
-          not completed.
-          
-          While critical infastructure should use an error response,
-          for something like this example, 2XX (Aborted) is fitting.</t>
-      </section> -->
     </section>
   </middle>
 
@@ -477,7 +290,6 @@ Upon receiving a [Status Code Number] response, a client:
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9110.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9111.xml"/>
-        <!-- The recommended and simplest way to include a well known reference -->
         
       </references>
     </references>
