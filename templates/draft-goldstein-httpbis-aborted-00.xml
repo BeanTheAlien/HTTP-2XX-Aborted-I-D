@@ -169,13 +169,13 @@
     <section anchor="IANA">
       <name>IANA Considerations</name>
       <t>IANA is requested to assign a new value within the "Hypertext
-        Transfer Protocol (HTTP) Status Code Registry" registry RFC9110:
+        Transfer Protocol (HTTP) Status Code Registry" registry RFC9110:</t>
         <ul>
           <li>Value: 2XX</li>
           <li>Description: Aborted</li>
           <!-- [REPLACE] with RFC number after publication -->
           <li>Reference: [This Document]</li>
-        </ul></t>
+        </ul>
     </section>
 
     <section anchor="Security">
@@ -220,7 +220,7 @@
           server, a 2XX (Aborted) response can signify the
           acknowledgement.
 
-          After this upload:
+          After this upload:</t>
           <sourcecode type="http" markers="true" name="example_upload_request.http">
             <![CDATA[
               POST /api/upload HTTP/1.1
@@ -250,7 +250,7 @@
               }
             ]]>
           </sourcecode>
-          The server can respond to the cancelation:
+          <t>The server can respond to the cancelation:</t>
           <sourcecode type="http" markers="true" name="example_upload_cancel_request.http">
             <![CDATA[
               POST /api/cancel HTTP/1.1
@@ -271,7 +271,7 @@
               }
             ]]>
           </sourcecode>
-          By client request, the uploading process
+          <t>By client request, the uploading process
           was aborted, hence the 2XX (Aborted) status.
           
           While there is no guarantee the file is being now
